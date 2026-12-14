@@ -7,7 +7,7 @@ vision model and renders structured, type-safe JSON results.
 
 This file contains rules only — instructions that apply to any work in this repo.
 Durable decisions, rationale, measurements and history do not belong here but in
-`docs/`/`features/` (or the project docs); open work goes to `AGENTS.todo.md`,
+`docs/`/`features/` (or the project docs); open work goes to `Agents.todo.md`,
 settled matters to git history.
 
 ## Tech Stack
