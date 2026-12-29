@@ -15,6 +15,8 @@ i18n.use(initReactI18next).init({
         disconnected: 'LM Studio Getrennt',
         compressing: 'Komprimiere {{filename}}...',
         analyzing: 'Analysiere {{filename}}...',
+        batchFailed: 'Diese Bilder konnten nicht verarbeitet werden:',
+        retryFailed: 'Fehlgeschlagene Bilder erneut versuchen',
         jsonOutput: 'JSON Ausgabe',
         previewAlt: 'Hochgeladene Vorschau'
       } 
@@ -30,6 +32,8 @@ i18n.use(initReactI18next).init({
         disconnected: 'LM Studio Disconnected',
         compressing: 'Compressing {{filename}}...',
         analyzing: 'Analyzing {{filename}}...',
+        batchFailed: 'These images could not be processed:',
+        retryFailed: 'Retry failed images',
         jsonOutput: 'JSON Output',
         previewAlt: 'Uploaded preview'
       } 
@@ -45,6 +49,8 @@ i18n.use(initReactI18next).init({
         disconnected: 'LM Studio Leválasztva',
         compressing: 'Tömörítés: {{filename}}...',
         analyzing: 'Elemzés: {{filename}}...',
+        batchFailed: 'Ezeket a képeket nem sikerült feldolgozni:',
+        retryFailed: 'Sikertelen képek újrapróbálása',
         jsonOutput: 'JSON Kimenet',
         previewAlt: 'Feltöltött előnézet'
       } 
