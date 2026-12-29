@@ -5,6 +5,7 @@ import { useForm } from 'react-hook-form';
 import useSWR from 'swr';
 import { useTranslation } from 'react-i18next';
 import { fetchModels, describeImage } from './lmStudioClient';
+import { runBatch } from './batch';
 import './i18n';
 
 const processImage = (file: File, maxSize: number = 1024, quality: number = 0.85): Promise<string> => {
@@ -62,6 +63,7 @@ interface ImageResult {
 function MainApp() {
   const { t, i18n } = useTranslation();
   const [isShortMode, setIsShortMode] = useState(true);
+  const [failedFiles, setFailedFiles] = useState<File[]>([]);
   const [results, setResults] = useState<ImageResult[]>([]);
   const [processingStatus, setProcessingStatus] = useState<string | null>(null);
 
@@ -74,26 +76,24 @@ function MainApp() {
 
   const { register, handleSubmit, reset } = useForm<FormInputs>();
 
+  const analyzeFiles = async (files: readonly File[]) => {
+    setFailedFiles([]);
+    setProcessingStatus(t('compressing', { filename: files[0]?.name ?? '' }));
+    const failed = await runBatch(files, async (file) => {
+      setProcessingStatus(t('compressing', { filename: file.name }));
+      const base64data = await processImage(file, 1024, 0.85);
+      const previewUrl = `data:image/jpeg;base64,${base64data}`;
+      setProcessingStatus(t('analyzing', { filename: file.name }));
+      const result = await describeImage(base64data, isShortMode, i18n.language);
+      setResults(prev => [{ image: previewUrl, json: result, filename: file.name }, ...prev]);
+    });
+    setFailedFiles(failed);
+    setProcessingStatus(null);
+  };
+
   const onSubmit = async (data: FormInputs) => {
     if (!data.images || data.images.length === 0) return;
-    
-    for (const file of Array.from(data.images)) {
-      try {
-        setProcessingStatus(t('compressing', { filename: file.name }));
-        const base64data = await processImage(file, 1024, 0.85);
-        const previewUrl = `data:image/jpeg;base64,${base64data}`;
-        
-        setProcessingStatus(t('analyzing', { filename: file.name }));
-        
-        const result = await describeImage(base64data, isShortMode, i18n.language);
-        
-        // --- ÄNDERUNG HIER: Das neue Ergebnis wird vorne an das Array ('prev') angehängt ---
-        setResults(prev => [{ image: previewUrl, json: result, filename: file.name }, ...prev]);
-      } catch (error) {
-        console.error('Error processing image:', error);
-      }
-    }
-    setProcessingStatus(null);
+    await analyzeFiles(Array.from(data.images));
     reset();
   };
 
@@ -178,6 +178,19 @@ function MainApp() {
             )}
           </div>
         </form>
+
+        {failedFiles.length > 0 && (
+          <div className="alert alert-warning mb-6" role="alert">
+            <div>
+              <p>{t('batchFailed')}</p>
+              <ul className="list-disc ps-6">
+                {failedFiles.map((file, index) => <li key={index}>{file.name}</li>)}
+              </ul>
+            </div>
+            <button type="button" className="btn btn-sm" disabled={!!processingStatus || !isConnected}
+              onClick={() => void analyzeFiles(failedFiles)}>{t('retryFailed')}</button>
+          </div>
+        )}
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           {results.map((res, idx) => (
