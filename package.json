@@ -8,6 +8,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "typecheck": "tsc -b",
+    "test": "node --test",
     "lint": "eslint .",
     "preview": "vite preview",
     "repomix": "repomix"
@@ -23,6 +24,7 @@
     "swr": "^2.5.1"
   },
   "devDependencies": {
+    "@anomaly/tear": "0.4.0",
     "@babel/core": "^8.1.4",
     "@eslint/js": "^10.0.1",
     "@iconify/tailwind4": "^1.2.3",
